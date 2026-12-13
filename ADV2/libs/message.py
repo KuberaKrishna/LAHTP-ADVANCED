@@ -1,0 +1,203 @@
+import logging
+import sys
+from os import getlogin, getppid
+from pathlib import Path
+from psutil import Process
+from re import sub
+
+from rich.console import Console
+from rich.highlighter import RegexHighlighter
+from rich.panel import Panel
+from rich.text import Text
+from rich.theme import Theme
+
+MSG_LOG = []
+
+
+shell_name = Process(getppid()).name()
+shell_file_name = f"~/.{shell_name}_history"
+
+
+class Highlighter(RegexHighlighter):
+    def __init__(self):
+        super().__init__()
+        self.base_style = "highlight."
+        # All this pattern is used for highlighting.
+        self.highlights = [
+            r"(?i)(?P<root>\broot\b|\bNOPASSWD\b|\bFailed\b)",
+            r"(?P<failure>\bauthentication\b|\[\-\])",
+            rf"(?P<user>\b{getlogin()}\b)",
+            r"(?P<ok>\[\+\])",
+            r"(?P<yes>\bYes\b)",
+            r"(?P<no>\bNo\b)",
+            rf"(?P<accepted>\bAccepted\b|\bConnection closed\b|{shell_name})",
+            r"(?P<critical_file>\bpasswd\b)",
+            r"(?i)(?P<error>Can't.*)",
+        ]
+
+
+custom_theme = Theme(
+    {
+        "highlight.root": "bold bright_red",
+        "highlight.user": "bright_magenta",
+        "highlight.ok": "dodger_blue1",
+        "highlight.yes": "bold green1",
+        "highlight.no": "bold bright_red",
+        "highlight.accepted": "yellow1",
+        "highlight.critical_file": "red",
+        "highlight.failure": "red",
+        "highlight.error": "yellow1",
+    }
+)
+
+console = Console(
+    highlighter=Highlighter(),
+    theme=custom_theme,
+    emoji=False,
+)
+
+
+def welcome_msg_func(file=None):
+    """
+    Displays welcome message.
+    Args:
+        (file): In which file does the output need to be stored.
+    """
+    welcome_msg = Panel(
+        Text(
+            "Local Privilege Escalation Detection Tools (Linux) v0.1",
+            justify="center",
+        ),
+        style="bold gray89",
+    )
+    if file is None:
+        console.print(welcome_msg)
+    else:
+        with console.capture() as welcome_msg_capture:
+            console.print(welcome_msg)
+
+        welcome_msg_str = welcome_msg_capture.get()
+        try:
+            file_path = Path(file)
+            if file_path.is_file():
+                file_path.write_text("")
+            file_path.write_text(welcome_msg_str)
+        except TypeError:
+            pass
+
+
+def invalid_option(cmd):
+    """
+    Display an error message when the user's typed input is not a number.
+    """
+
+    MSG_LOG.append(
+        (
+            f"[-] Invalid Option: {cmd}",
+            "[*] Input must be a positive number [1,2,3 ...].",
+        )
+    )
+
+
+def invalid_no(process_no):
+    """
+    Display an error message when the user's typed input is out of range.
+
+    Args:
+    process_no (int): number of processes to list.
+    """
+
+    MSG_LOG.append(
+        (
+            f"[-] Invalid number mentioned: {process_no}.",
+            "[*] Mention the input within the range.",
+        )
+    )
+
+
+def process_error(subp_cmd, subp_grep_cmd=None):
+    """
+    Displays an error message when the program can't
+    run the subprocess.
+    Args:
+        subp_cmd: The subprocess command used to run.
+    """
+
+    if subp_grep_cmd is None:
+        MSG_LOG.append(
+            (
+                f"[-] Can't run '{subp_cmd}'.",
+                f"[*] The subprocess: '{subp_cmd}' "
+                "may be empty or unable to run.",
+            )
+        )
+    else:
+        MSG_LOG.append(
+            (
+                f"[-] Can't run {subp_cmd} | {subp_grep_cmd}",
+                f"[*] The subprocess: {subp_cmd}| {subp_grep_cmd} "
+                "may be empty or unable to run.",
+            )
+        )
+
+
+def aborting_prog():
+    """
+    Display an error message when the user abruptly closes the program.
+    """
+
+    console.print("\n[-] Program aborted ...")
+    sys.exit(1)
+
+
+def logging_message(file_name):
+    if file_name is None:
+        log_file_name = "tool_error"
+    else:
+        log_file_name = file_name.rsplit(".")[0]
+
+    if MSG_LOG:
+        console.print(
+            f"\n[bold dodger_blue1]Error log saving in {log_file_name}.log[/]"
+        )
+        logging.basicConfig(
+            filename=f"{log_file_name}.log",
+            encoding="utf-8",
+            filemode="a",
+            level=logging.DEBUG,
+            format="%(asctime)s - %(levelname)s - %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+        logger = logging.getLogger(__name__)
+        for error, info in MSG_LOG:
+            logger.error(error)
+            logger.info(info)
+        MSG_LOG.clear()  # This will clear an existing log message.
+
+
+def printing_data(output_list, file_name=None):
+    """
+    Based on client request the output can be stored or
+    printed.
+    Args:
+        output: Output list.
+        (file_name): In which file does the output need to be stored.
+    """
+    if file_name:
+        # This will remove the color string when printing output to a file.
+        color_pattern = r"\[/\]|\[[a-zA-Z][\w ]*\]"
+        with open(file_name, "a") as file:
+            for output_items in output_list:
+                if isinstance(output_items, Panel):
+                    with console.capture() as capture:
+                        console.print(output_items)
+                    file.write(capture.get())
+                    continue
+                output_items = sub(color_pattern, "", output_items)
+                file.write(output_items)
+                file.write("\n")
+    else:
+        for output_items in output_list:
+            console.print(output_items)
+
+    logging_message(file_name)
