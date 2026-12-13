@@ -4,31 +4,31 @@
 * This toolkit is intended for educational purposes only. Do not use it against systems you do not own or do not have explicit permission to test.
 
 ## Table of contents
-- 📜 [Tool Introduction](#tool-introduction)
-- 🧰 [Requirements](#requirements)
-- 👥 [Cloning](#cloning)
-- ⚙️ [Setup](#setup)
-- 🎨 [Rich colors](#rich-colors)
-- 💡 [Usage](#usage)
-- ⛔️ [Limitations](#limitations)
-- ❌ [Error Log](#error-log)
-- 👤 [User Privilege Analysis](#user-privilege-analysis)
-- 📁 [File and Directory Permissions Analysis](#file-and-directory-permissions-analysis)
-- 🔄 [Process Analysis](#process-analysis)
-- 📝 [Log Analysis](#log-analysis)
-- 💯 [All Analysis](#all-analysis)
+- 📜 [Tool Introduction](#📜-tool-introduction)
+- 🧰 [Requirements](#🧰-requirements)
+- 👥 [Cloning](#👥-cloning)
+- ⚙️ [Setup](#⚙️-setup)
+- 🎨 [Rich colors](#🎨-rich-colors)
+- 💡 [Usage](#💡-usage)
+- ⛔️ [Limitations](#⛔️-limitations)
+- ❌ [Error Log](#❌-error-log)
+- 👤 [User Privilege Analysis](#👤-user-privilege-analysis)
+- 📁 [File and Directory Permissions Analysis](#📁-file-and-directory-permissions-analysis)
+- 🔄 [Process Analysis](#🔄-process-analysis)
+- 📝 [Log Analysis](#📝-log-analysis)
+- 💯 [All Analysis](#💯-all-analysis)
 
 
 ## 📜 Tool Introduction
 * This tool runs a fast, general enumeration of your Linux system (user privileges, critical files and folders, root-owned processes and scheduled tasks, and recent logs) so you can find escalation paths before an attacker does.
 * It checks whether someone can escalate privileges from the logged-in user's account.
-* It uses the rich Python module to highlight important information, which makes the output easier to understand.
+* It uses the Rich Python module to highlight important information, which makes the output easier to understand.
 
 ## 🧰 Requirements
-* Linux with systemd (the Log analysis relies on `journalctl`)
+* Linux with systemd (the Log analysis relies on `journalctl`).
 * Python 3.14 or higher.
 * Python packages: `rich`, `psutil` (installed in Setup).
-* Tested on: "Kali GNU/Linux 2026.4", "Parrot Security 7.4 (echo)".
+* Tested on: "Kali GNU/Linux 2026.4" and "Parrot Security 7.4 (echo)".
 
 ## 👥 Cloning
 * Run `git clone https://github.com/KuberaKrishna/LAHTP-ADVANCED.git` to download the entire Advanced Project.
@@ -42,7 +42,7 @@
 python3 -m venv .venv
 source .venv/bin/activate # activates the virtual environment
 pip3 install rich # used for printing output.
-pip3 install psutil # used for getting shell flavour.
+pip3 install psutil # used for getting the shell flavor.
 ```
 * Use this command to deactivate the virtual environment (only when you want to exit):
 ```bash
@@ -61,7 +61,7 @@ deactivate
 
 ## 💡 Usage
 * You can run one analysis at a time, or run all analyses using 'A' or 'ALL'.
-* On screen, long results are truncated to 15 items. Use `-sF <output_file>` to save the complete output. 
+* On screen, long results are truncated to 15 items. Use `-sF <output_file>` to save the complete output.
 * `-sF` / `--save-file` overwrites an existing file without asking.
 * `<ANALYSIS>` is case-insensitive: `USER` (`U`), `FILE` (`F`), `PROCESS` (`P`), `LOG` (`L`), or `ALL` (`A`).
 * **Syntax:** `python3 linux.py <ANALYSIS> [-sF output_file.txt]`.
@@ -81,19 +81,19 @@ rm <output_file>
 * Results depend on the current user's permissions, and non-systemd systems are not supported by the Log analysis.
 
 ## ❌ Error Log
-* Logs are stored in a separate log file.
-* All content will be appended according to the time.
+* Log entries are stored in a separate log file.
+* All entries are appended in chronological order.
 * Two entry types are logged: 'Info' and 'Error'.
-    * Error: An actual error, meaning a subprocess command is not working.
+    * Error: An actual error, meaning a subprocess command failed.
     * Info: Helps the user troubleshoot errors by explaining what the problem is.
 * The log file's name depends on the user's choice:
     * If the user specifies a file to store the program's output and an error or info entry is logged, the log file is named after the user-entered file name (e.g., if the user enters "process.txt", a log file named "process.log" is created).
     * If the user does not specify a file name, the log is stored in "tool_error.log" by default.
 
 ## 👤 User Privilege Analysis
-* This analyses the current user's privileges, user ID, group IDs, home directory, and other logged-in users.
+* This analyzes the current user's privileges, user ID, group IDs, home directory, and other logged-in users.
 * It also checks whether the current user is in root's group.
-* Check if the current user can run `sudo -ln` without password.
+* It also checks whether the current user can run `sudo -ln` without a password.
 
 Example commands|Purpose
 ----------------|--------
@@ -101,13 +101,13 @@ Example commands|Purpose
 `python3 linux.py U -sF user_detect.txt`|This enumerates only users and saves the output to "user_detect.txt".
 
 <img src="output-image/user_privilege_analysis.png" alt="User Privilege Analysis Output" width="800"><br />
-* <i>This is an output image for User Privilege Analysis result.</i>
+* <i>This is an output image of the User Privilege Analysis result.</i>
 
 ## 📁 File and Directory Permissions Analysis
-* This analyses whether the current user has permission to read, write, or execute any critical file.
-* Critical files and folders include "/", "/bin/", "/etc/", "/var/", "authorized_keys", "sshd_config" etc.
-* If the logged-in user has permission to read the content, it is printed.
-* Instead of searching through every file manually, you can simply run this program; it lists all the file permissions, owners, and group details in a formatted way.
+* This analyzes whether the current user has permission to read, write, or execute any critical file.
+* Critical files and folders include "/", "/bin/", "/etc/", "/var/", "authorized_keys", "sshd_config", etc.
+* If the logged-in user has permission to read the contents of a file, the contents are printed.
+* Instead of searching through every file manually, you can simply run this program; it lists all file permissions, owners, and group details in a formatted way.
 
 Example commands|Purpose
 ----------------|--------
@@ -116,43 +116,43 @@ Example commands|Purpose
 
 <div>
     <img src="output-image/directory_permissions_analysis.png" alt="Directory Permissions Analysis Output" width="800"><br>
-    * <i>This is an output image for File and Directory Analysis result specifically for 'Directory'.</i>
+    * <i>This is an output image of the File and Directory Analysis result, specifically for 'Directory'.</i>
     <img src="output-image/file_permissions_analysis.png" alt="File Permissions Analysis Output" width="800"><br>
-    * <i>This is an output image for File and Directory Analysis result specifically for 'File'.</i>
+    * <i>This is an output image of the File and Directory Analysis result, specifically for 'File'.</i>
 </div>
-* The output image shows the same analysis, but in two different areas.
+* The output images show the same analysis, but for two different areas.
 
 ## 🔄 Process Analysis
 * This checks for any tasks running in the background and for processes running as root.
-* To check scheduled tasks of the current user, it uses `crontab -l`; to check running processes, it uses `ps`.
+* To check the scheduled tasks of the current user, it uses `crontab -l`; to check running processes, it uses `ps`.
 
 Example commands|Purpose
 ----------------|--------
-`python3 linux.py PROCESS`|This analyses running processes.
-`python3 linux.py P -sF process_detect.txt`|This analyses running processes and saves the output to "process_detect.txt".
+`python3 linux.py PROCESS`|This analyzes running processes.
+`python3 linux.py P -sF process_detect.txt`|This analyzes running processes and saves the output to "process_detect.txt".
 
 <img src="output-image/process_analysis.png" alt="Process Analysis Output" width="800"><br />
-* <i>This is an output image for Process Analysis result and log file created "tool_error.log".</i>
+* <i>This is an output image of the Process Analysis result and the log file created, "tool_error.log".</i>
 
 ## 📝 Log Analysis
-* This analyses recent SSH login attempts and attempts to switch to root.
-* This analysis uses journalctl to check logs because newer Linux versions use journalctl as well. It does not need sudo permission.
-* Without being in the 'adm' or 'systemd-journal' group, a normal user mostly sees only their own logs, so SSH and su entries may be empty.
-* For SSH login attempts, this checks critical recent logs for: "Failed password", "Invalid user", "Accepted", "Too many authentication failures", "authentication failure", "Connection closed".
-* For attempts to switch user to root, this checks critical recent logs for: "FAILED", "authentication failure", "not allowed".
+* This analyzes recent SSH login attempts and attempts to switch to root.
+* This analysis uses `journalctl` to check logs because it is the standard logging tool on newer Linux versions. It does not need sudo permission.
+* Unless they are in the 'adm' or 'systemd-journal' group, normal users mostly see only their own logs, so SSH and su entries may be empty.
+* For SSH login attempts, this checks critical recent logs for: "Failed password", "Invalid user", "Accepted", "Too many authentication failures", "authentication failure", and "Connection closed".
+* For attempts to switch to root, this checks critical recent logs for: "FAILED", "authentication failure", and "not allowed".
 
 Example commands|Purpose
 ----------------|--------
-`python3 linux.py LOG`|This enumerates recent important logs from SSH and from attempts to switch user to root.
-`python3 linux.py L -sF log_detect.txt`|This enumerates recent important logs from SSH and from attempts to switch user to root and saves the output to "log_detect.txt".
+`python3 linux.py LOG`|This enumerates recent important logs from SSH and from attempts to switch to root.
+`python3 linux.py L -sF log_detect.txt`|This enumerates recent important logs from SSH and from attempts to switch to root and saves the output to "log_detect.txt".
 
 <img src="output-image/log_analysis.png" alt="Log Analysis Output" width="800"><br />
-* <i>This is an output image for Log Analysis result.</i>
+* <i>This is an output image of the Log Analysis result.</i>
 
 ## 💯 All Analysis
 As the name suggests, this runs all the analyses.
 
 Example commands|Purpose
 ----------------|--------
-`python3 linux.py ALL`|This enumerates all of the following: (USER, FILE, PROCESS, and LOG).
+`python3 linux.py ALL`|This enumerates all of the following (USER, FILE, PROCESS, and LOG).
 `python3 linux.py A -sF all_detection.txt`|This enumerates all of the following (USER, FILE, PROCESS, and LOG) and saves the output to "all_detection.txt".
