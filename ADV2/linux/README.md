@@ -1,10 +1,9 @@
-# Local Privilege Escalation Detection Tool (Linux) | PRESENTING MY LAHTP ADVANCED ASSIGNMENT - 2
+# Local Privilege Escalation Detection Tool (Linux 🐧) | PRESENTING MY LAHTP ADVANCED ASSIGNMENT - 2
 
 ## ⚠️ Disclaimer
 * This toolkit is intended for educational purposes only. Do not use it against systems you do not own or do not have explicit permission to test.
 
 ## Table of contents
-- 🐧 Linux
     - 📜 [Tool Introduction](#tool-introduction)
     - 🧰 [Requirements](#requirements)
     - 👥 [Cloning](#cloning)
