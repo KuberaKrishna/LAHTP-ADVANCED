@@ -36,11 +36,9 @@ try:
 
     elif analysis == "F" or analysis == "FILE":
         if file:
-            # File and Directory Analysis (file)
-            pass
+            linux_analysis.file_and_directory_permissions(file)
         else:
-            # File and Directory Analysis ()
-            pass
+            linux_analysis.file_and_directory_permissions()
 
     elif analysis == "P" or analysis == "PROCESS":
         if file:
