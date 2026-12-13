@@ -11,6 +11,7 @@
 - 🎨 [Rich colors](#rich-colors)
 - 💡 [Usage](#usage)
 - ⛔️ [Limitations](#limitations)
+- ❌ [Error Log](#error-log)
 - 👤 [User Privilege Analysis](#user-privilege-analysis)
 - 📁 [File and Directory Permissions Analysis](#file-and-directory-permissions-analysis)
 - 🔄 [Process Analysis](#process-analysis)
@@ -79,6 +80,16 @@ rm <output_file>
     * Membership in privileged groups such as `docker` or `lxd`.
 * Results depend on the current user's permissions, and non-systemd systems are not supported by the Log analysis.
 
+## Error Log
+* Logs are stored in a separate log file.
+* All content will be appended according to the time.
+* Two entry types are logged: 'Info' and 'Error'.
+    * Error: An actual error, meaning a subprocess command is not working.
+    * Info: Helps the user troubleshoot errors by explaining what the problem is.
+* The log file's name depends on the user's choice:
+    * If the user specifies a file to store the program's output and an error or info entry is logged, the log file is named after the user-entered file name (e.g., if the user enters "process.txt", a log file named "process.log" is created).
+    * If the user does not specify a file name, the log is stored in "tool_error.log" by default.
+
 ## User Privilege Analysis
 * This analyses the current user's privileges, user ID, group IDs, home directory, and other logged-in users.
 * It also checks whether the current user is in root's group.
@@ -110,3 +121,38 @@ Example commands|Purpose
     * <i>This is an output image for File and Directory Analysis result specifically for 'File'.</i>
 </div>
 * The output image shows the same analysis, but in two different areas.
+
+## Process Analysis
+* This checks for any tasks running in the background and for processes running as root.
+* To check scheduled tasks of the current user, it uses `crontab -l`; to check running processes, it uses `ps`.
+
+Example commands|Purpose
+----------------|--------
+`python3 linux.py PROCESS`|This analyses running processes.
+`python3 linux.py P -sF process_detect.txt`|This analyses running processes and saves the output to "process_detect.txt".
+
+<img src="output-image/process_analysis.png" alt="Process Analysis Output" width="800"><br />
+* <i>This is an output image for Process Analysis result and log file created "tool_error.log".</i>
+
+## Log Analysis
+* This analyses recent SSH login attempts and attempts to switch to root.
+* This analysis uses journalctl to check logs because newer Linux versions use journalctl as well. It does not need sudo permission.
+* Without being in the 'adm' or 'systemd-journal' group, a normal user mostly sees only their own logs, so SSH and su entries may be empty.
+* For SSH login attempts, this checks critical recent logs for: "Failed password", "Invalid user", "Accepted", "Too many authentication failures", "authentication failure", "Connection closed".
+* For attempts to switch user to root, this checks critical recent logs for: "FAILED", "authentication failure", "not allowed".
+
+Example commands|Purpose
+----------------|--------
+`python3 linux.py LOG`|This enumerates recent important logs from SSH and from attempts to switch user to root.
+`python3 linux.py L -sF log_detect.txt`|This enumerates recent important logs from SSH and from attempts to switch user to root and saves the output to "log_detect.txt".
+
+<img src="output-image/log_analysis.png" alt="Log Analysis Output" width="800"><br />
+* <i>This is an output image for Log Analysis result.</i>
+
+## All Analysis
+As the name suggests, this runs all the analyses.
+
+Example commands|Purpose
+----------------|--------
+`python3 linux.py ALL`|This enumerates all of the following: (USER, FILE, PROCESS, and LOG).
+`python3 linux.py A -sF all_detection.txt`|This enumerates all of the following (USER, FILE, PROCESS, and LOG) and saves the output to "all_detection.txt".

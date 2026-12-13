@@ -1,6 +1,6 @@
 from argparse import ArgumentParser
 
-from libs import message, linux_analysis
+from libs import linux_analysis, message
 
 parser = ArgumentParser(
     description="Local Privilege Escalation Detection Tools (Linux) v0.1",
@@ -53,10 +53,8 @@ try:
             linux_analysis.log_analysis()
     elif analysis == "A" or analysis == "ALL":
         if file:
-            # All Analysis (file)
-            pass
+            linux_analysis.all_analysis(file)
         else:
-            # All Analysis ()
-            pass
+            linux_analysis.all_analysis()
 except KeyboardInterrupt:
     message.aborting_prog()
