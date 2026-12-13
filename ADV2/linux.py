@@ -1,6 +1,6 @@
 from argparse import ArgumentParser
 
-from libs import message
+from libs import message, linux_analysis
 
 parser = ArgumentParser(
     description="Local Privilege Escalation Detection Tools (Linux) v0.1",
@@ -30,11 +30,9 @@ message.welcome_msg_func(file)
 try:
     if analysis == "U" or analysis == "USER":
         if file:
-            pass
-            # User Privilege Analysis (file)
+            linux_analysis.user_privilege_analysis(file)
         else:
-            # User Privilege Analysis ()
-            pass
+            linux_analysis.user_privilege_analysis()
 
     elif analysis == "F" or analysis == "FILE":
         if file:
