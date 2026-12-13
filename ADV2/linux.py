@@ -42,19 +42,15 @@ try:
 
     elif analysis == "P" or analysis == "PROCESS":
         if file:
-            # Process Analysis (file)
-            pass
+            linux_analysis.process_analysis(file)
         else:
-           # Process Analysis ()
-            pass
+            linux_analysis.process_analysis()
 
     elif analysis == "L" or analysis == "LOG":
         if file:
-            # Log Analysis (file)
-            pass
+            linux_analysis.log_analysis(file)
         else:
-            # Log Analysis ()
-            pass
+            linux_analysis.log_analysis()
     elif analysis == "A" or analysis == "ALL":
         if file:
             # All Analysis (file)

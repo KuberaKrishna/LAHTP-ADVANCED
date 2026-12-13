@@ -1,6 +1,7 @@
 from getpass import getuser
 from os import getgid, getuid, path, stat
 from pathlib import Path
+from re import sub
 from subprocess import CalledProcessError, run
 
 from rich.panel import Panel
@@ -234,3 +235,195 @@ def file_and_directory_permissions(file_name=None):
             file_analysis_result.append("=*" * 22)
 
     message.printing_data(file_analysis_result, file_name)
+
+
+def process_analysis(file_name=None):
+    """
+    Analyzes processes running under the root user.
+
+    Args:
+        (file_name): The name of the file in which to store the output.
+    """
+
+    # This stores process analysis results in a list.
+    process_analysis_result = []
+    # This pattern will remove [] around the process "comm".
+    proc_pattern = r"\[([^\]]+)\]"
+
+    process_analysis_result.append(
+        Panel.fit("Process Analysis", style="bold white")
+    )
+    process_cmds = [
+        ["ps", "-u", "root", "-o", "pid,user,comm"],
+        ["crontab", "-l"],
+    ]
+    for process_cmd in process_cmds:
+        print_process_cmd = " ".join(process_cmd)
+        try:
+            running_process_cmd = run(
+                process_cmd,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            running_process_cmd_output = running_process_cmd.stdout.rstrip()
+            sub(proc_pattern, r"\1", running_process_cmd_output)
+
+            process_analysis_result.append(
+                f"\n[+] Running [dark_orange]{print_process_cmd}[/]"
+            )
+            running_process_output = running_process_cmd_output.splitlines()
+            running_process_output_len = len(running_process_output) - 1
+            if file_name is None:
+                if running_process_output_len >= 15:
+                    try:
+                        proc_limit_output_no = int(
+                            input(
+                                f">> Command {print_process_cmd} output "
+                                "exceeds 15 lines "
+                                f"({running_process_output_len} total).\n"
+                                f">> Enter '{running_process_output_len}' "
+                                "to print all or specify the number of lines: "
+                            )
+                        )
+                        if proc_limit_output_no <= 0 or (
+                            proc_limit_output_no > running_process_output_len
+                        ):
+                            message.invalid_no(proc_limit_output_no)
+                            continue
+                        else:
+                            for i in range(proc_limit_output_no + 1):
+                                process_analysis_result.append(
+                                    running_process_output[i]
+                                )
+                    except ValueError as value:
+                        message.invalid_option(value.args[0].rsplit(":")[1])
+                    except KeyboardInterrupt:
+                        message.aborting_prog()
+                else:
+                    process_analysis_result.append(running_process_cmd_output)
+            else:
+                process_analysis_result.append(running_process_cmd_output)
+        except CalledProcessError:
+            message.process_error(print_process_cmd)
+
+    message.printing_data(process_analysis_result, file_name)
+
+
+def log_analysis(file_name=None):
+    """
+    Analyzes the user's recent critical event logs.
+
+    Args:
+        (file_name): The name of the file in which to store the output.
+    """
+
+    # This stores log analysis results in a list.
+    log_analysis_result = []
+
+    log_analysis_result.append(
+        Panel.fit("Log Analysis", style="bold white")
+    )
+    try:
+        journalctl_ssh_cmd = run(
+            ["journalctl", "-u", "ssh", "-n", "300"],
+            capture_output=True,
+            check=True,
+        )
+        ssh_logs = [
+            "Failed password",
+            "Invalid user",
+            "Accepted",
+            "Too many authentication failures",
+            "authentication failure",
+            "Connection closed",
+        ]
+        journalctl_ssh_cmd_output = journalctl_ssh_cmd.stdout.rstrip()
+
+        for ssh_log in ssh_logs:
+            journalctl_grep_cmd = run(
+                ["grep", ssh_log],
+                input=journalctl_ssh_cmd_output,
+                capture_output=True,
+                check=False,
+            )
+
+            journalctl_grep_cmd_output = journalctl_grep_cmd.stdout.rstrip()
+
+            print_process_cmd = " ".join(journalctl_ssh_cmd.args)
+            print_process_cmd_grep = " ".join(journalctl_grep_cmd.args)
+
+            log_analysis_result.append(
+                f"[+] Running [dark_orange]"
+                f"{print_process_cmd}"
+                f" | {print_process_cmd_grep}"
+            )
+            if journalctl_grep_cmd_output:
+                log_analysis_result.append(
+                    journalctl_grep_cmd_output.decode()
+                )
+                log_analysis_result.append("\n")
+            else:
+                log_analysis_result.append(
+                    f'No recent logs for[dark_orange] "{ssh_log}"\n'
+                )
+    except CalledProcessError:
+        message.process_error(print_process_cmd, print_process_cmd_grep)
+
+    try:
+        journalctl_login_cmd = run(
+            ["journalctl", "-t", "su", "-n", "300"],
+            capture_output=True,
+            check=True,
+        )
+        login_logs = ["FAILED", "authentication failure", "not allowed"]
+
+        journalctl_login_cmd_output = journalctl_login_cmd.stdout.rstrip()
+
+        for login_log in login_logs:
+            journalctl_grep_cmd = run(
+                ["grep", login_log],
+                input=journalctl_login_cmd_output,
+                capture_output=True,
+                check=False,
+            )
+
+            journalctl_grep_cmd_output = journalctl_grep_cmd.stdout.rstrip()
+            print_process_cmd = " ".join(journalctl_login_cmd.args)
+            print_process_cmd_grep = " ".join(journalctl_grep_cmd.args)
+
+            log_analysis_result.append(
+                "[+] Running [dark_orange]"
+                f"{print_process_cmd}"
+                f" | {print_process_cmd_grep}[/]"
+            )
+            if journalctl_grep_cmd_output:
+                log_analysis_result.append(
+                    journalctl_grep_cmd_output.decode()
+                )
+                log_analysis_result.append("\n")
+            else:
+                log_analysis_result.append(
+                    f'No recent logs for[dark_orange] "{login_log}"[/]\n'
+                )
+        log_analysis_result.append(
+            "[light_goldenrod1]All these log results are recent ones![/]"
+        )
+    except CalledProcessError:
+        message.process_error(print_process_cmd, print_process_cmd_grep)
+
+    message.printing_data(log_analysis_result, file_name)
+
+
+def all_analysis(file_name=None):
+    """
+    Performs all detection operations.
+
+    Args:
+        (): Set to 1 to save the output to a file.
+        (file_name): The name of the file in which to store the output.
+    """
+    user_privilege_analysis(file_name)
+    file_and_directory_permissions(file_name)
+    process_analysis(file_name)
+    log_analysis(file_name)
