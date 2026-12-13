@@ -4,19 +4,19 @@
 * This toolkit is intended for educational purposes only. Do not use it against systems you do not own or do not have explicit permission to test.
 
 ## Table of contents
-    - 📜 [Tool Introduction](#tool-introduction)
-    - 🧰 [Requirements](#requirements)
-    - 👥 [Cloning](#cloning)
-    - ⚙️ [Setup](#setup)
-    - 🎨 [Rich colors](#rich-colors)
-    - 💡 [Usage](#usage)
-    - ⛔️ [Limitations](#limitations)
-    - ❌ [Error Log](#error-log)
-    - 👤 [User Privilege Analysis](#user-privilege-analysis)
-    - 📁 [File and Directory Permissions Analysis](#file-and-directory-permissions-analysis)
-    - 🔄 [Process Analysis](#process-analysis)
-    - 📝 [Log Analysis](#log-analysis)
-    - 💯 [All Analysis](#all-analysis)
+- 📜 [Tool Introduction](#tool-introduction)
+- 🧰 [Requirements](#requirements)
+- 👥 [Cloning](#cloning)
+- ⚙️ [Setup](#setup)
+- 🎨 [Rich colors](#rich-colors)
+- 💡 [Usage](#usage)
+- ⛔️ [Limitations](#limitations)
+- ❌ [Error Log](#error-log)
+- 👤 [User Privilege Analysis](#user-privilege-analysis)
+- 📁 [File and Directory Permissions Analysis](#file-and-directory-permissions-analysis)
+- 🔄 [Process Analysis](#process-analysis)
+- 📝 [Log Analysis](#log-analysis)
+- 💯 [All Analysis](#all-analysis)
 
 
 ## 📜 Tool Introduction
