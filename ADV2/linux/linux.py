@@ -1,12 +1,8 @@
-import platform
-from libs import message
+from argparse import ArgumentParser
 
-current_os = platform.system()
+from libs import linux_analysis, message
 
-if current_os == "Linux":
-    from argparse import ArgumentParser
-    from libs import linux_analysis
-
+if message.general_checkup() is True:
     parser = ArgumentParser(
         description="Local Privilege Escalation Detection Tools (Linux) v0.1",
         usage="%(prog)s analysis [-sF file_name.txt]",
@@ -62,5 +58,3 @@ if current_os == "Linux":
                 linux_analysis.all_analysis()
     except KeyboardInterrupt:
         message.aborting_prog()
-else:
-    message.wrong_os(current_os)

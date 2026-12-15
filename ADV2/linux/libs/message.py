@@ -1,10 +1,11 @@
 import logging
+import platform
 import sys
 from os import getlogin, getppid
 from pathlib import Path
-from psutil import Process
 from re import sub
 
+from psutil import Process
 from rich.console import Console
 from rich.highlighter import RegexHighlighter
 from rich.panel import Panel
@@ -175,16 +176,36 @@ def logging_message(file_name):
         MSG_LOG.clear()  # This will clear an existing log message.
 
 
-def wrong_os(current_os):
+def general_checkup():
     """
-    To check whether the current OS (Operating System)
-    is Linux.
-    Args:
-        current_os: OS currently running this program.
+    Check python version and os environment to run the program wihout
+    errors.
     """
-    console.print(
-        f'[-] Wrong OS: "{current_os}". Works only on Linux Distros!'
-    )
+    python_version = platform.python_version()
+
+    python_minor_version = int(python_version.split(".")[1])
+    current_os = platform.system()
+
+    if current_os == "Linux":
+        if python_minor_version >= 14:
+            return True
+        else:
+            console.print(
+                '[-] Runs only on "Python 3.14" or higher; '
+                f'Your python version:  "{python_version}"'
+            )
+    elif current_os != "Linux" and python_minor_version <= 14:
+        console.print(
+            "[-] Not matching the requirements\n"
+            f'\t[-] OS this program runs: "Linux"; Your OS: "{current_os}"'
+            '\t[-] Runs only on "Python 3.14" or higher; '
+            f'Your python version: {python_version}'
+        )
+    else:
+        console.print(
+            '[-] OS this program runs: "Linux"; '
+            f'"Your OS: "{current_os}"'
+        )
 
 
 def printing_data(output_list, file_name=None):
