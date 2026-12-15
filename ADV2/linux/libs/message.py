@@ -175,6 +175,18 @@ def logging_message(file_name):
         MSG_LOG.clear()  # This will clear an existing log message.
 
 
+def wrong_os(current_os):
+    """
+    To check whether the current OS (Operating System)
+    is Linux.
+    Args:
+        current_os: OS currently running this program.
+    """
+    console.print(
+        f'[-] Wrong OS: "{current_os}". Works only on Linux Distros!'
+    )
+
+
 def printing_data(output_list, file_name=None):
     """
     Based on client request the output can be stored or

@@ -1,60 +1,66 @@
-from argparse import ArgumentParser
+import platform
+from libs import message
 
-from libs import linux_analysis, message
+current_os = platform.system()
 
-parser = ArgumentParser(
-    description="Local Privilege Escalation Detection Tools (Linux) v0.1",
-    usage="%(prog)s analysis [-sF file_name.txt]",
-    suggest_on_error=True,
-)
-parser.add_argument(
-    "analysis",
-    help="""
-    Mention which area you need to check
-    [USER, FILE(include directory, PROCESS,LOG, ALL)]
-    """,
-)
-parser.add_argument(
-    "-sF",
-    "--save-file",
-    help="Saving output to a file.",
-)
+if current_os == "Linux":
+    from argparse import ArgumentParser
+    from libs import linux_analysis
 
+    parser = ArgumentParser(
+        description="Local Privilege Escalation Detection Tools (Linux) v0.1",
+        usage="%(prog)s analysis [-sF file_name.txt]",
+        suggest_on_error=True,
+    )
+    parser.add_argument(
+        "analysis",
+        help="""
+        Mention which area you need to check
+        [USER, FILE(include directory, PROCESS,LOG, ALL)]
+        """,
+    )
+    parser.add_argument(
+        "-sF",
+        "--save-file",
+        help="Saving output to a file.",
+    )
 
-args = parser.parse_args()
-file = args.save_file
-analysis = args.analysis.upper()
+    args = parser.parse_args()
+    file = args.save_file
+    analysis = args.analysis.upper()
 
-message.welcome_msg_func(file)
+    message.welcome_msg_func(file)
 
-try:
-    if analysis == "U" or analysis == "USER":
-        if file:
-            linux_analysis.user_privilege_analysis(file)
-        else:
-            linux_analysis.user_privilege_analysis()
+    try:
+        if analysis == "U" or analysis == "USER":
+            if file:
+                linux_analysis.user_privilege_analysis(file)
+            else:
+                linux_analysis.user_privilege_analysis()
 
-    elif analysis == "F" or analysis == "FILE":
-        if file:
-            linux_analysis.file_and_directory_permissions(file)
-        else:
-            linux_analysis.file_and_directory_permissions()
+        elif analysis == "F" or analysis == "FILE":
+            if file:
+                linux_analysis.file_and_directory_permissions(file)
+            else:
+                linux_analysis.file_and_directory_permissions()
 
-    elif analysis == "P" or analysis == "PROCESS":
-        if file:
-            linux_analysis.process_analysis(file)
-        else:
-            linux_analysis.process_analysis()
+        elif analysis == "P" or analysis == "PROCESS":
+            if file:
+                linux_analysis.process_analysis(file)
+            else:
+                linux_analysis.process_analysis()
 
-    elif analysis == "L" or analysis == "LOG":
-        if file:
-            linux_analysis.log_analysis(file)
-        else:
-            linux_analysis.log_analysis()
-    elif analysis == "A" or analysis == "ALL":
-        if file:
-            linux_analysis.all_analysis(file)
-        else:
-            linux_analysis.all_analysis()
-except KeyboardInterrupt:
-    message.aborting_prog()
+        elif analysis == "L" or analysis == "LOG":
+            if file:
+                linux_analysis.log_analysis(file)
+            else:
+                linux_analysis.log_analysis()
+        elif analysis == "A" or analysis == "ALL":
+            if file:
+                linux_analysis.all_analysis(file)
+            else:
+                linux_analysis.all_analysis()
+    except KeyboardInterrupt:
+        message.aborting_prog()
+else:
+    message.wrong_os(current_os)
