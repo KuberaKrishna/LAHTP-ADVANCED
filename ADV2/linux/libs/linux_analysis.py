@@ -420,7 +420,6 @@ def all_analysis(file_name=None):
     Performs all detection operations.
 
     Args:
-        (): Set to 1 to save the output to a file.
         (file_name): The name of the file in which to store the output.
     """
     user_privilege_analysis(file_name)
