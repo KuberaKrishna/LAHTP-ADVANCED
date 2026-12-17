@@ -186,7 +186,7 @@ def general_checkup():
     python_minor_version = int(python_version.split(".")[1])
     current_os = platform.system()
 
-    if current_os == "Linux":
+    if current_os == "Darwin":
         if python_minor_version >= 14:
             return True
         else:

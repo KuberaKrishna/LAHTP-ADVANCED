@@ -108,13 +108,13 @@ def file_and_directory_permissions(file_name=None):
         (file_name): The name of the file in which to store the output.
     """
     # This stores file analysis results in a list.
-    file_analysis_result = []
+    files_and_dirs_analysis_result = []
 
-    file_analysis_result.append(
+    files_and_dirs_analysis_result.append(
         Panel.fit("File and Directory  Analysis", style="bold white")
     )
 
-    file_perm_dict = {
+    perm_dict = {
         "7": "'read', 'write', 'execute'",
         "6": "'read', 'write'",
         "5": "'read', 'execute'",
@@ -125,7 +125,7 @@ def file_and_directory_permissions(file_name=None):
         "0": 0,
     }
 
-    files_and_folders = [
+    files_and_dirs = [
         # Directories
         "/", "/bin", "/sbin", "/usr", "/etc", "/home", "/root", "/var", "/tmp",
         "/boot", "/dev", "/proc", "/sys", "/lib", "/lib64", "/opt", "/mnt",
@@ -143,65 +143,65 @@ def file_and_directory_permissions(file_name=None):
         "~/.bashrc", "~/.profile", "~/.ssh/authorized_keys",
         f"{message.shell_file_name}",
     ]
-    for file_and_folder in files_and_folders:
-        file_and_folder_path = path.expanduser(file_and_folder)
+    for file_and_dir in files_and_dirs:
+        file_and_dir_path = path.expanduser(file_and_dir)
 
-        file_analysis_result.append(
-            f"\n[+] [red]{file_and_folder}[/] file permission?"
+        files_and_dirs_analysis_result.append(
+            f"\n[+] [red]{file_and_dir}[/] file permission?"
         )
-        file_analysis_result.append(
-                "=" * 14 + f"'{file_and_folder_path}'" + "=" * 14
+        files_and_dirs_analysis_result.append(
+                "=" * 14 + f"'{file_and_dir_path}'" + "=" * 14
         )
         try:
-            file_and_folder_cmd = run(
-                ["ls", "-alps", file_and_folder_path],
+            file_and_dir_cmd = run(
+                ["ls", "-alps", file_and_dir_path],
                 capture_output=True,
                 text=True,
                 check=True,
             )
-            file_and_folder_cmd_output = file_and_folder_cmd.stdout.rstrip()
-            file_and_folder_output = file_and_folder_cmd_output.splitlines()
-            file_and_folder_output_len = len(file_and_folder_output)
+            file_and_dir_cmd_output = file_and_dir_cmd.stdout.rstrip()
+            file_and_dir_output = file_and_dir_cmd_output.splitlines()
+            file_and_dir_output_len = len(file_and_dir_output)
 
-            file_and_folder_access = Path(file_and_folder_path)
+            file_and_dir_access = Path(file_and_dir_path)
 
-            file_owner_name = file_and_folder_access.owner()
-            file_group_name = file_and_folder_access.group()
+            file_and_dir_owner_name = file_and_dir_access.owner()
+            file_and_dir_group_name = file_and_dir_access.group()
 
-            file_permission = list(
-                oct(stat(file_and_folder).st_mode)[5:]
+            file_and_dir_perm = list(
+                oct(stat(file_and_dir).st_mode)[5:]
             )
             access_classes = [
-                "(Owner) " + file_owner_name,
-                "(Group) " + file_group_name,
+                "(Owner) " + file_and_dir_owner_name,
+                "(Group) " + file_and_dir_group_name,
                 "(Other)",
             ]
-            for access_classes_no, octal_no in enumerate(file_permission):
-                file_analysis_result.append(
+            for access_classes_no, octal_no in enumerate(file_and_dir_perm):
+                files_and_dirs_analysis_result.append(
                     f"{access_classes[access_classes_no]} "
-                    f"has {file_perm_dict[octal_no]} permission"
+                    f"has {perm_dict[octal_no]} permission"
                 )
             if file_name is None:
-                if file_and_folder_output_len >= 15:
+                if file_and_dir_output_len >= 15:
                     for i in range(15):
-                        file_analysis_result.append(file_and_folder_output[i])
+                        files_and_dirs_analysis_result.append(file_and_dir_output[i])
                 else:
-                    file_analysis_result.append(
-                        file_and_folder_cmd.stdout.rstrip()
+                    files_and_dirs_analysis_result.append(
+                        file_and_dir_cmd.stdout.rstrip()
                     )
             else:
-                file_analysis_result.append(
-                    file_and_folder_cmd.stdout.rstrip()
+                files_and_dirs_analysis_result.append(
+                    file_and_dir_cmd.stdout.rstrip()
                 )
         except (CalledProcessError, FileNotFoundError):
-            file_analysis_result.append(
-                f"[-] Can't list the file: [red]{file_and_folder}[/]"
+            files_and_dirs_analysis_result.append(
+                f"[-] Can't list the file: [red]{file_and_dir}[/]"
             )
-        file_analysis_result.append("=" * 42)
-        if path.isfile(file_and_folder_path):
+        files_and_dirs_analysis_result.append("=" * 42)
+        if path.isfile(file_and_dir_path):
             try:
                 reading_file_cmd = run(
-                    ["cat", "-n", file_and_folder_path],
+                    ["cat", "-n", file_and_dir_path],
                     capture_output=True,
                     text=True,
                     check=True,
@@ -212,29 +212,29 @@ def file_and_directory_permissions(file_name=None):
 
                 if file_name is None:
                     if reading_file_output_len >= 15:
-                        file_analysis_result.append(
+                        files_and_dirs_analysis_result.append(
                             "First 15 lines from the file: "
-                            f"{file_and_folder_path}"
+                            f"{file_and_dir_path}"
                         )
                         for i in range(15):
-                            file_analysis_result.append(reading_file_output[i])
+                            files_and_dirs_analysis_result.append(reading_file_output[i])
                     elif reading_file_output_len <= 0:
-                        file_analysis_result.append(
-                            f"No contents: {file_and_folder_path}"
+                        files_and_dirs_analysis_result.append(
+                            f"No contents: {file_and_dir_path}"
                         )
                     else:
-                        file_analysis_result.append(
+                        files_and_dirs_analysis_result.append(
                             reading_file_cmd_output
                         )
                 else:
-                    file_analysis_result.append(reading_file_cmd_output)
+                    files_and_dirs_analysis_result.append(reading_file_cmd_output)
             except CalledProcessError:
-                file_analysis_result.append(
-                    f"[-] Can't read the file: [red]{file_and_folder}[/]"
+                files_and_dirs_analysis_result.append(
+                    f"[-] Can't read the file: [red]{file_and_dir}[/]"
                 )
-            file_analysis_result.append("=*" * 22)
+            files_and_dirs_analysis_result.append("=*" * 22)
 
-    message.printing_data(file_analysis_result, file_name)
+    message.printing_data(files_and_dirs_analysis_result, file_name)
 
 
 def process_analysis(file_name=None):
