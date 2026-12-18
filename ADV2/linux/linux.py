@@ -12,7 +12,7 @@ if message.general_checkup() is True:
         "analysis",
         help="""
         Mention which area you need to check
-        [USER, FILE(include directory, PROCESS,LOG, ALL)]
+        [USER, FILE(includes directory), PROCESS, LOG, ALL)]
         """,
     )
     parser.add_argument(
