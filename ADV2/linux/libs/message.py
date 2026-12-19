@@ -74,10 +74,7 @@ def welcome_msg_func(file=None):
     if file is None:
         console.print(welcome_msg)
     else:
-        with console.capture() as welcome_msg_capture:
-            console.print(welcome_msg)
-
-        welcome_msg_str = welcome_msg_capture.get()
+        welcome_msg_str = f'{"="*14} {welcome_msg.renderable.plain} {"="*14}\n'
         try:
             file_path = Path(file)
             if file_path.is_file():
@@ -184,9 +181,9 @@ def general_checkup():
     python_version = platform.python_version()
 
     python_minor_version = int(python_version.split(".")[1])
-    current_os = platform.system()
+    current_os = platform.system().lower()
 
-    if current_os == "Linux":
+    if current_os == "linux":
         if python_minor_version >= 14:
             return True
         else:
@@ -194,7 +191,7 @@ def general_checkup():
                 '[-] Runs only on "Python 3.14" or higher; '
                 f'Your python version:  "{python_version}"'
             )
-    elif current_os != "Linux" and python_minor_version <= 14:
+    elif current_os != "linux" and python_minor_version <= 14:
         console.print(
             "[-] Not matching the requirements\n"
             f'\t[-] OS this program runs: "Linux"; Your OS: "{current_os}"'
@@ -204,8 +201,13 @@ def general_checkup():
     else:
         console.print(
             '[-] OS this program runs: "Linux"; '
-            f'"Your OS: "{current_os}"'
+            f'"Your OS: "{current_os.capitalize()}"'
         )
+
+
+def print_panel_string(panel_render):
+    panel_string = panel_render.renderable
+    return f'\n{"="*15} {panel_string} {"="*15}\n'
 
 
 def printing_data(output_list, file_name=None):
@@ -222,9 +224,7 @@ def printing_data(output_list, file_name=None):
         with open(file_name, "a") as file:
             for output_items in output_list:
                 if isinstance(output_items, Panel):
-                    with console.capture() as capture:
-                        console.print(output_items)
-                    file.write(capture.get())
+                    file.write(print_panel_string(output_items))
                     continue
                 output_items = sub(color_pattern, "", output_items)
                 file.write(output_items)

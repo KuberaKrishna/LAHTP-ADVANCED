@@ -27,7 +27,7 @@ def user_privilege_analysis(file_name=None):
     user_gid = getgid()
     user_id = getuid()
 
-    user_analysis_result.append(f"[+] Logged in username: {user_name}")
+    user_analysis_result.append(f"\n[+] Logged in username: {user_name}")
     user_analysis_result.append(f"[+] {user_name}'s User ID: {user_id}")
     user_analysis_result.append(f"[+] {user_name}'s Group ID: {user_gid}")
     user_analysis_result.append(
@@ -354,7 +354,7 @@ def log_analysis(file_name=None):
             print_process_cmd_grep = " ".join(journalctl_grep_cmd.args)
 
             log_analysis_result.append(
-                f"[+] Running [dark_orange]"
+                f"\n[+] Running [dark_orange]"
                 f"{print_process_cmd}"
                 f" | {print_process_cmd_grep}"
             )
