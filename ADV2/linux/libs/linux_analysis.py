@@ -34,7 +34,7 @@ def user_privilege_analysis(file_name=None):
         f"[+] Current shell used by {user_name}: {message.shell_name}"
     )
 
-    user_analysis_result.append("\n[+] Current user's in home directory")
+    user_analysis_result.append("\n[+] Current users in the home directory")
     current_users = run(
         ["ls", "-al", "/home/"],
         check=True,
@@ -54,26 +54,26 @@ def user_privilege_analysis(file_name=None):
     group_list = group_process_output.split(" ")
 
     user_analysis_result.append(
-        f"\n[+] Is current user ({user_name}) on root group?"
-    )
+    	f"\n[+] Is the current user ({user_name}) in the root group?"
+	)
     if "root" in group_list:
         user_analysis_result.append(" Yes")
     else:
         user_analysis_result.append(" No")
     user_analysis_result.append(
-        f"\n[+] Is current user ({user_name}) a root?"
+	f"\n[+] Is the current user ({user_name}) root?"
     )
     if "root" == user_name:
         user_analysis_result.append(" Yes")
     else:
         user_analysis_result.append(" No")
     user_analysis_result.append(
-        f"\n[+] Current user {user_name} groups?"
+        f"\n[+] Current user ({user_name}) groups?"
     )
     for group in group_list:
         user_analysis_result.append(f" * {group}")
     user_analysis_result.append(
-        "\n[+] Can run 'sudo -ln' without password?"
+        f"\n[+] Can {user_name} run 'sudo -ln' without a password?"
     )
     try:
         sudo_ln = run(
