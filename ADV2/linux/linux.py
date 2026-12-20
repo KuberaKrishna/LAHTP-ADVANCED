@@ -72,4 +72,4 @@ if message.general_checkup() is True:
         except KeyboardInterrupt:
             message.aborting_prog()
     else:
-        message.invalid_arguments(analysis, available_argument)
+        message.invalid_arguments(args.analysis, available_argument)
