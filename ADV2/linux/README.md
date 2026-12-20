@@ -32,7 +32,7 @@
 
 ## Cloning
 * Run `git clone https://github.com/KuberaKrishna/LAHTP-ADVANCED.git` to download the entire Advanced Project.
-* To run this program, go to "ADV2": `cd LAHTP-ADVANCED/ADV2/`
+* To run this program, go to "ADV2": `cd LAHTP-ADVANCED/ADV2/linux`
 
 ## Setup
 * The application requires Python 3.14 or higher.
