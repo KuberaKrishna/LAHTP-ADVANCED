@@ -54,14 +54,14 @@ def user_privilege_analysis(file_name=None):
     group_list = group_process_output.split(" ")
 
     user_analysis_result.append(
-    	f"\n[+] Is the current user ({user_name}) in the root group?"
-	)
+        f"\n[+] Is the current user ({user_name}) in the root group?"
+    )
     if "root" in group_list:
         user_analysis_result.append(" Yes")
     else:
         user_analysis_result.append(" No")
     user_analysis_result.append(
-	f"\n[+] Is the current user ({user_name}) root?"
+        f"\n[+] Is the current user ({user_name}) root?"
     )
     if "root" == user_name:
         user_analysis_result.append(" Yes")
@@ -184,7 +184,9 @@ def file_and_directory_permissions(file_name=None):
             if file_name is None:
                 if file_and_dir_output_len >= 15:
                     for i in range(15):
-                        files_and_dirs_analysis_result.append(file_and_dir_output[i])
+                        files_and_dirs_analysis_result.append(
+                            file_and_dir_output[i]
+                        )
                 else:
                     files_and_dirs_analysis_result.append(
                         file_and_dir_cmd.stdout.rstrip()
@@ -217,7 +219,9 @@ def file_and_directory_permissions(file_name=None):
                             f"{file_and_dir_path}"
                         )
                         for i in range(15):
-                            files_and_dirs_analysis_result.append(reading_file_output[i])
+                            files_and_dirs_analysis_result.append(
+                                reading_file_output[i]
+                            )
                     elif reading_file_output_len <= 0:
                         files_and_dirs_analysis_result.append(
                             f"No contents: {file_and_dir_path}"
@@ -227,7 +231,9 @@ def file_and_directory_permissions(file_name=None):
                             reading_file_cmd_output
                         )
                 else:
-                    files_and_dirs_analysis_result.append(reading_file_cmd_output)
+                    files_and_dirs_analysis_result.append(
+                        reading_file_cmd_output
+                    )
             except CalledProcessError:
                 files_and_dirs_analysis_result.append(
                     f"[-] Can't read the file: [red]{file_and_dir}[/]"

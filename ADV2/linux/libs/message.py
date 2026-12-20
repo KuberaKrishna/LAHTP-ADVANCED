@@ -205,6 +205,15 @@ def general_checkup():
         )
 
 
+def invalid_arguments(invalid_args, args):
+    console.print(
+        f"[-] Invalid arguments passed: '{invalid_args}'\n"
+        "[khaki1][*] Available arguments:[/]"
+    )
+    console.print(args)
+    console.print()
+
+
 def print_panel_string(panel_render):
     panel_string = panel_render.renderable
     return f'\n{"="*15} {panel_string} {"="*15}\n'

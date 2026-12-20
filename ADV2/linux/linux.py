@@ -24,37 +24,52 @@ if message.general_checkup() is True:
     args = parser.parse_args()
     file = args.save_file
     analysis = args.analysis.upper()
+    available_argument = [
+        "USER",
+        "FILE",
+        "PROCESS",
+        "LOG",
+        "ALL",
+        "U",
+        "F",
+        "P",
+        "L",
+        "A",
+    ]
+    if analysis in available_argument:
 
-    message.welcome_msg_func(file)
+        message.welcome_msg_func(file)
 
-    try:
-        if analysis == "U" or analysis == "USER":
-            if file:
-                linux_analysis.user_privilege_analysis(file)
-            else:
-                linux_analysis.user_privilege_analysis()
+        try:
+            if analysis == "U" or analysis == "USER":
+                if file:
+                    linux_analysis.user_privilege_analysis(file)
+                else:
+                    linux_analysis.user_privilege_analysis()
 
-        elif analysis == "F" or analysis == "FILE":
-            if file:
-                linux_analysis.file_and_directory_permissions(file)
-            else:
-                linux_analysis.file_and_directory_permissions()
+            elif analysis == "F" or analysis == "FILE":
+                if file:
+                    linux_analysis.file_and_directory_permissions(file)
+                else:
+                    linux_analysis.file_and_directory_permissions()
 
-        elif analysis == "P" or analysis == "PROCESS":
-            if file:
-                linux_analysis.process_analysis(file)
-            else:
-                linux_analysis.process_analysis()
+            elif analysis == "P" or analysis == "PROCESS":
+                if file:
+                    linux_analysis.process_analysis(file)
+                else:
+                    linux_analysis.process_analysis()
 
-        elif analysis == "L" or analysis == "LOG":
-            if file:
-                linux_analysis.log_analysis(file)
-            else:
-                linux_analysis.log_analysis()
-        elif analysis == "A" or analysis == "ALL":
-            if file:
-                linux_analysis.all_analysis(file)
-            else:
-                linux_analysis.all_analysis()
-    except KeyboardInterrupt:
-        message.aborting_prog()
+            elif analysis == "L" or analysis == "LOG":
+                if file:
+                    linux_analysis.log_analysis(file)
+                else:
+                    linux_analysis.log_analysis()
+            elif analysis == "A" or analysis == "ALL":
+                if file:
+                    linux_analysis.all_analysis(file)
+                else:
+                    linux_analysis.all_analysis()
+        except KeyboardInterrupt:
+            message.aborting_prog()
+    else:
+        message.invalid_arguments(analysis, available_argument)
