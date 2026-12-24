@@ -55,8 +55,9 @@ pip install rich
     * Blue: Printing commands.
     * Bold Blue: Log printing.
     * Yellow: Warnings.
-    * Dark Orange: Windows Command.
-    * Magenta: Current logged-in user.
+    * Dark Orange: File/Folder name.
+    * Magenta: Current logged-in user
+    * Light Purple: All Groups. (purple3)
 
 ## Usage
 * You can run one analysis at a time, or run all analyses using 'A' or 'ALL'.
@@ -71,6 +72,9 @@ icacls <output_file> /inheritance:r
 icacls <output_file> /grant:r "%USERNAME%:(R,W)"
 del <output_file>
 ```
+
+## Limitations
+* The file permission only checks whether the file has owner permission and Administrator permission.
 
 ## Error Log
 * Log entries are stored in a separate log file.
@@ -93,3 +97,16 @@ Example commands|Purpose
 
 <img src="output-image/user_privilege_analysis.png" alt="User Privilege Analysis Output" width="800"><br />
 * <i>This is an output image of the User Privilege Analysis result.</i>
+
+## File and Directory Permissions Analysis
+* Analyse 20+ files/folder.
+* If you see repeated group name, it's usually not a true duplicate. `icacls` prints one line per access control entry (ACE), and the same group can have several ACEs with different rights or inheritance settings.
+* Instead of searching through every file manually, you can simply run this program; it lists all file permissions, owners, and group details in a formatted way.
+
+Example commands|Purpose
+----------------|--------
+`python3 windows.py FILE`|This enumerates file and directories permission.
+`python3 windows.py F -sF file_dir_detect.txt`| This enumerates file and directories permission and saves the output to "file_dir_detect.txt".
+
+<img src="output-image/file_and_dir_permissions_analysis.png" alt="File and Directory Permissions Analysis Output" width="800"><br />
+* <i>This is an output image of the File and Directory Permissions Analysis result.</i>
