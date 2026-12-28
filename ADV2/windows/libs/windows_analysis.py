@@ -1,6 +1,9 @@
 import ctypes
+import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from getpass import getuser
+from pathlib import Path
 from subprocess import CalledProcessError, run
 
 from rich.panel import Panel
@@ -21,9 +24,9 @@ def user_privilege_analysis(file_name=None):
     # This stores user analysis results in a list.
     user_analysis_result = []
 
-    user_analysis_result.append(
-        Panel.fit("User Privilege Analysis", style="bold white")
-    )
+    title_msg = Panel.fit("User Privilege Analysis", style="bold white")
+
+    user_analysis_result.append(title_msg)
 
     def is_admin() -> bool:
         """Return True if the current process has administrator privileges."""
@@ -91,9 +94,9 @@ def file_and_directory_permissions(file_name=None):
     file_and_dir_analysis_result = []
     total_file_perm_read = 0
 
-    file_and_dir_analysis_result.append(
-        Panel.fit("File and Directory  Analysis", style="bold white")
-    )
+    title_msg = Panel.fit("File and Directory Analysis", style="bold white")
+
+    file_and_dir_analysis_result.append(title_msg)
 
     def parse_flag_one(output):
         """
@@ -168,14 +171,10 @@ def file_and_directory_permissions(file_name=None):
 
     FILES_AND_DIRS = [
         # SAM / SYSTEM hive backups (can dump local password hashes)
-        r"C:\Windows\repair\SAM",
-        r"C:\Windows\repair\SYSTEM",
         r"C:\Windows\System32\config\SAM",
         r"C:\Windows\System32\config\SYSTEM",
-        r"C:\Windows\System32\config\RegBack\SAM",
-        r"C:\Windows\System32\config\RegBack\SYSTEM",
 
-        # Unattended/autologon install files (often contain plaintext creds)
+        # Unattended / installation files
         r"C:\Windows\Panther\Unattend.xml",
         r"C:\Windows\Panther\Unattended.xml",
         r"C:\Windows\Panther\Unattend\Unattended.xml",
@@ -183,66 +182,61 @@ def file_and_directory_permissions(file_name=None):
         r"C:\Windows\System32\Sysprep\unattend.xml",
         r"C:\unattend.xml",
 
-        # IIS / web config files (connection strings, app pool creds)
+        # IIS configuration
         r"C:\inetpub\wwwroot\web.config",
         r"C:\Windows\System32\inetsrv\config\applicationHost.config",
 
-        # PowerShell history (commands, sometimes creds typed in)
-        r"%userprofile%\AppData\Roaming\Microsoft\Windows\PowerShell"
-        r"\PSReadLine\ConsoleHost_history.txt",
+        # PowerShell history
+        r"%userprofile%\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt",
 
-        # Scheduled tasks / scripts
+        # Scheduled tasks
         r"C:\Windows\System32\Tasks",
-        r"C:\Windows\Tasks",
 
-        # McAfee / antivirus configs (sometimes store SITELIST.XML with creds)
-        r"C:\Program Files\McAfee\Common Framework\SiteList.xml",
-        r"C:\Program Files (x86)\McAfee\Common Framework\SiteList.xml",
-
-        # VNC / RDP saved creds
+        # VNC configuration
         r"C:\Program Files\UltraVNC\ultravnc.ini",
         r"C:\Program Files (x86)\UltraVNC\ultravnc.ini",
-        r"HKCU\Software\SimonTatham\PuTTY\Sessions",  # registry path, not file
 
-        # putty saved sessions (registry, listed for completeness)
+        # Windows saved credentials
         r"C:\Users\%username%\AppData\Local\Microsoft\Credentials",
 
-        # Cloud / config credential files
+        # Cloud credentials
         r"%userprofile%\.aws\credentials",
         r"%userprofile%\.azure\accessTokens.json",
         r"%userprofile%\.ssh\id_rsa",
 
-        # KeePass / password manager databases
-        r"C:\Users\%username%\Documents\*.kdbx",
+        # KeePass databases
+        r"C:\Users\%userprofile%\Documents\*.kdbx",
 
-        # Common app config/log files with hardcoded creds
+        # Application configurations
         r"C:\inetpub\logs\LogFiles",
-        r"C:\xampp\passwords.txt",
+        r"C:\xampp\htdocs",
         r"C:\Program Files\MySQL\MySQL Server*\my.ini",
 
         # Recycle Bin
         r"C:\$Recycle.Bin",
 
-        # Browser saved passwords (Chrome/Edge)
+        # Browser profiles
         r"%localappdata%\Google\Chrome\User Data\Default\Login Data",
         r"%localappdata%\Microsoft\Edge\User Data\Default\Login Data",
 
+        # User directories
         r"C:\Users\%username%\Desktop",
         r"C:\Users\Administrator\Desktop",
-        r"C:\xampp\htdocs",
     ]
 
     for file_and_dir in FILES_AND_DIRS:
+        file_path = Path(os.path.expandvars(file_and_dir))
         try:
-            file_and_dir_cmd = run(
-                ["icacls", file_and_dir],
+            icacls_cmd = run(
+                ["icacls", file_path],
                 capture_output=True,
                 check=True,
                 text=True,
             )
+
             file_and_dir_cmd_grep = run(
                 ["findstr", "/i", f"{USER_NAME} administrators users"],
-                input=file_and_dir_cmd.stdout,
+                input=icacls_cmd.stdout,
                 capture_output=True,
                 check=False,
                 text=True,
@@ -263,10 +257,10 @@ def file_and_directory_permissions(file_name=None):
 
             # Stores icacls flag from the string
             icacls_flag = parse_flag_one(group_list)
-            file_and_dir_analysis_result.append("="*30)
             file_and_dir_analysis_result.append(
                 f"[+] Checking [dark_orange]{file_and_dir}[/] permission?"
             )
+            file_and_dir_analysis_result.append("="*30)
 
             for i in range(len(file_group_list)):
                 file_and_dir_analysis_result.append(
@@ -277,14 +271,28 @@ def file_and_directory_permissions(file_name=None):
                     file_and_dir_analysis_result.append(
                         f"* {ICACLS_FLAGS[flag]}"
                     )
-
-            file_and_dir_analysis_result.append("="*30)
-            file_and_dir_analysis_result.append("\n")
             total_file_perm_read += 1
 
+            if file_path.is_file():
+                file_and_dir_analysis_result.append("="*30)
+                try:
+                    file_and_dir_analysis_result.append(
+                        "Printing Contents ..."
+                    )
+                    with open(file_path, "r") as file:
+                        file_and_dir_analysis_result.append(
+                            file.read()
+                        )
+                except UnicodeDecodeError:
+                    file_and_dir_analysis_result.append(
+                        "Invalid character occured when "
+                        f"reading this file: {file_path}"
+                    )
+            file_and_dir_analysis_result.append("=*"*20)
+            file_and_dir_analysis_result.append("\n")
         except CalledProcessError:
             file_and_dir_analysis_result.append(
-                f"[-] Can't run this: '{file_and_dir}'\n"
+                f"[-] Can't run this: '{file_path}'\n"
             )
 
     file_and_dir_analysis_result.append(
@@ -304,10 +312,52 @@ def process_analysis(file_name=None):
 
     # This stores process analysis results in a list.
     process_analysis_result = []
+    title_msg = Panel.fit("Process Analysis", style="bold white")
 
-    process_analysis_result.append(
-        Panel.fit("Process Analysis", style="bold white")
-    )
+    if file_name is not None:
+        process_analysis_result.append(title_msg)
+
+    def task_running():
+        # Used for running this command on background.
+        task_output = []
+
+        task_cmd_list = [
+            ["tasklist"],
+            ["tasklist", "/v"],
+            ["tasklist", "/svc"],
+            ["tasklist", "/fi", "USERNAME eq SYSTEM"],
+            ["tasklist", "/m"],
+            ["netstat", "-ano"],
+        ]
+
+        for task_cmd in task_cmd_list:
+            tasklist_cmd = run(
+                task_cmd,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            if tasklist_cmd.returncode == 0:
+                task_output.append(
+                    f'[+] Command running: [orange1]{" ".join(task_cmd)}[/]'
+                )
+                task_output.append(tasklist_cmd.stdout)
+            else:
+                task_output.append(
+                    f"[-] Failed to run this command: {task_cmd}"
+                )
+        return " ".join(task_output)
+
+    with ThreadPoolExecutor() as executor:
+        task_cmd_thread = executor.submit(task_running)
+        if file_name is None:
+            message.console.print(title_msg)
+            message.console.print("[+] Collecting information ... \n")
+        else:
+            message.console.print(f"[+] Writing information to {file_name}")
+        task_cmd_output = task_cmd_thread.result()
+
+    process_analysis_result.append(task_cmd_output)
 
     message.printing_data(process_analysis_result, file_name)
 
