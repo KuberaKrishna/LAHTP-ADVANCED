@@ -13,7 +13,6 @@
 - 💡 [Usage](#usage)
 - 🎨 [Rich colors](#rich-colors)
 - ⛔️ [Limitations](#limitations)
-- ❌ [Error Log](#error-log)
 - 👤 [User Privilege Analysis](#user-privilege-analysis)
 - 📁 [File and Directory Permissions Analysis](#file-and-directory-permissions-analysis)
 - 🔄 [Process Analysis](#process-analysis)
@@ -65,10 +64,11 @@ deactivate
 ```
 
 ## Usage
+* Run `python windows.py -h` to display the help menu.
 * You can run one analysis at a time, or run all analyses using 'A' or 'ALL'.
 * On screen, long results are truncated to 15 items. Use `-sF <output_file>` to save the complete output.
 * `-sF` / `--save-file` overwrites an existing file without asking.
-* `<ANALYSIS>` is case-insensitive: `USER` (`U`), `FILE` (`F`), `PROCESS` (`P`), `LOG` (`L`), or `ALL` (`A`).
+* `<ANALYSIS>` is case-insensitive: `USER` (`U`), `FILE` (`F`), `PROCESS` (`P`), `REGISTRY` (`R`), `LOG` (`L`), or `ALL` (`A`).
 * **Syntax:** `python windows.py <ANALYSIS> [-sF output_file.txt]`.
 * Run from a normal (non-elevated) terminal to see what a standard user can access. Running as Administrator changes the results.
 * This tool is a starting point, not a complete audit. Don't rely on it alone.
@@ -92,27 +92,16 @@ deactivate
     * Bold Red: Very important.
     * Red: Important, not working, errors.
     * Blue: Printing commands.
-    * Bold Blue: Log printing.
     * Yellow: Warnings.
     * Dark Orange: File/Folder name.
     * Light Orange: cmd.exe commands.
     * Magenta: Current logged-in user
-    * Light Purple: All Groups. (purple3)
+    * Light Purple: All Groups.
 
 ## Limitations
 * This tool does not check Kernel version and known local exploits.
 * File permission checks cover only the Administrators group, the Users group and the current user.
 
-
-## Error Log
-* Log entries are stored in a separate log file.
-* All entries are appended in chronological order.
-* Two entry types are logged: 'Info' and 'Error'.
-    * Error: An actual error, meaning a subprocess command failed.
-    * Info: Helps the user troubleshoot errors by explaining what the problem is.
-* The log file's name depends on the user's choice:
-    * If the user specifies a file to store the program's output and an error or info entry is logged, the log file is named after the user-entered file name (e.g., if the user enters "process.txt", a log file named "process.log" is created).
-    * If the user does not specify a file name, the log is stored in "tool_error.log" by default.
 
 ## User Privilege Analysis
 * This analyzes the current user's privileges and the user's current shell and lists all the local user accounts.
@@ -126,9 +115,10 @@ Example commands|Purpose
 <img src="output-image/user_privilege_analysis.png" alt="User Privilege Analysis Output" width="800"><br />
 * <i>This is an output image of the User Privilege Analysis result.</i>
 
+
 ## File and Directory Permissions Analysis
-* Analyses 20+ files and folders, such as 'C:\Windows\System32\config\SAM', 'C:\Windows\Panther\Unattend.xml', 'C:\Windows\System32\Tasks','C:\Users\Administrator\Desktop' etc. 
-* If the current user have the permission to read the output of a file, the output will be displayed.
+* Analyses 20+ files and folders, such as 'C:\Windows\System32\config\SAM', 'C:\Users\%username%\Desktop', 'C:\Windows\System32\Tasks','C:\Users\Administrator\Desktop', 'C:\xampp\htdocs' etc.
+* If the current user has permission to read a file, its contents are displayed.
 * If you see a repeated group name, it's usually not a true duplicate. `icacls` prints one line per access control entry (ACE), and the same group can have several ACEs with different rights or inheritance settings.
 * Instead of searching through every file manually, you can simply run this program; it lists all file permissions, owners, and group details in a formatted way.
 
@@ -139,6 +129,7 @@ Example commands|Purpose
 
 <img src="output-image/file_and_dir_permissions_analysis.png" alt="File and Directory Permissions Analysis Output" width="800"><br />
 * <i>This is an output image of the File and Directory Permissions Analysis result.</i>
+
 
 ## Process Analysis
 * Displays:
@@ -158,9 +149,10 @@ Example commands|Purpose
 <img src="output-image/process_analysis.png" alt="Process Analysis Output" width="800"><br />
 * <i>This is an output image of the Process Analysis result.</i>
 
+
 ## Registry Analysis
 * Enumerating the registry keys that control which applications or commands automatically execute when Windows starts or when a user logs in.
-* Check the Windows Installer policy setting for enabled elevated installation privileges for currently logged-in users and all users.
+* Checks whether the 'AlwaysInstallElevated' policy is enabled for the current user and the machine.
 
 Example commands|Purpose
 ----------------|--------
@@ -169,3 +161,27 @@ Example commands|Purpose
 
 <img src="output-image/registry_analysis.png" alt="Registry Analysis Output" width="800"><br />
 * <i>This is an output image of the Registry Analysis result.</i>
+
+
+## Log Analysis
+* Checks the 'System' and 'Security' logs for specific event IDs and explains what each one means.
+* Reading the 'Security' log requires Administrator rights or membership in Event Log Readers.
+* Checks the 25 most recent events.
+
+Example commands|Purpose
+----------------|--------
+`python windows.py LOG`| Checks the System and Security logs for specific event IDs.
+`python windows.py L -sF log_enum.txt`| Checks the System and Security logs for specific event IDs and saves the output to "log_enum.txt".
+
+<img src="output-image/log_analysis.png" alt="Log Analysis Output" width="800">
+<img src="output-image/log_analysis1.png" alt="Log Analysis Output" width="1200"><br />
+* <i>This is an output image of the Log Analysis result.</i>
+
+
+## All Analysis
+* As the name suggests, this runs all the analyses (User, File/Directory, Process, Registry, and Log).
+
+Example commands|Purpose
+----------------|--------
+`python windows.py ALL`| This enumerates all of the following (User, File/Directory, Process, Registry, and Log).
+`python windows.py A -sF all_enum.txt`| This enumerates all of the following (User, File/Directory, Process, Registry, and Log) and saves the output to "all_enum.txt".

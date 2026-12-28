@@ -3,6 +3,7 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from getpass import getuser
+from pathlib import Path
 from subprocess import CalledProcessError, run
 
 from rich.panel import Panel
@@ -284,7 +285,8 @@ def file_and_directory_permissions(file_name=None):
                         )
                 except UnicodeDecodeError:
                     file_and_dir_analysis_result.append(
-                        f"Invalid character occured when reading this file: {file_path}"
+                        "Invalid character occured when "
+                        f"reading this file: {file_path}"
                     )
             file_and_dir_analysis_result.append("=*"*20)
             file_and_dir_analysis_result.append("\n")
@@ -447,6 +449,74 @@ def log_analysis(file_name=None):
     log_analysis_result.append(
         Panel.fit("Log Analysis", style="bold white")
     )
+
+    INTERESTING_SECURITY_IDS = {
+        "4624": "Successful logon",
+        "4625": "Failed logon",
+        "4672": "Logon with special/admin privileges",
+        "4688": "New process created (requires process-creation auditing)",
+        "4720": "User account created",
+        "4732": "Member added to a security-enabled local group",
+        "10016": "hello Worl",
+    }
+
+    wevtutil_sec_cmd = run(
+        ["wevtutil", "qe", "Security", "/c:50", "/rd:True", "/f:text"],
+        capture_output=True,
+        text=True,
+    )
+    if wevtutil_sec_cmd.returncode == 5:
+        log_analysis_result.append(
+            "[*] This log usually requires admin rights: "
+            f"{wevtutil_sec_cmd.args}\n"
+        )
+    else:
+        log_analysis_result.append(
+            "[+] Security log enumeration ..."
+        )
+        log_analysis_result.append(wevtutil_sec_cmd.stdout)
+
+        for id in INTERESTING_SECURITY_IDS:
+            if id in wevtutil_sec_cmd.stdout:
+                log_analysis_result.append(
+                    f"[+] {INTERESTING_SECURITY_IDS[id]} !!"
+                )
+
+    INTERESTING_SYSTEM_IDS = {
+        "7045": "New service installed (classic priv-esc vector — check binary path & permissions)",
+        "7040": "Service start type changed (e.g. Disabled -> Auto, often done to persist/escalate)",
+        "7034": "Service crashed unexpectedly (may reveal unstable/exploitable service)",
+        "7036": "Service entered running/stopped state (confirms a service execution, useful for timeline)",
+        "7000": "Service failed to start (can reveal misconfigured service paths, e.g. unquoted path issue)",
+        "7001": "Service failed to start due to a dependency (reveals service dependency chains to abuse)",
+        "6005": "Event log service started (system boot — useful as a timeline anchor)",
+        "6006": "Event log service stopped (clean shutdown — timeline anchor)",
+        "6008": "Unexpected shutdown (may hint at crash exploited during priv-esc or instability)",
+        "1074": "System shutdown/restart initiated by a process or user (check who/what triggered it)",
+        "41":   "System rebooted without clean shutdown (kernel-level crash — could hint at a driver/kernel exploit)",
+    }
+    wevtutil_sys_cmd = run(
+        ["wevtutil", "qe", "System", "/c:50", "/rd:True", "/f:text"],
+        capture_output=True,
+        text=True,
+    )
+
+    if wevtutil_sys_cmd.returncode == 5:
+        log_analysis_result.append(
+            "[*] This log usually requires admin rights:"
+            f" {wevtutil_sys_cmd.args}"
+        )
+    else:
+        log_analysis_result.append(
+            "[+] System logs enumeration .. "
+        )
+        log_analysis_result.append(wevtutil_sys_cmd.stdout)
+
+        for id in INTERESTING_SYSTEM_IDS:
+            if id in wevtutil_sys_cmd.stdout:
+                log_analysis_result.append(
+                    f"[+]ID: {id}; {INTERESTING_SYSTEM_IDS[id]} !!"
+                )
 
     message.printing_data(log_analysis_result, file_name)
 

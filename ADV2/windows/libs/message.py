@@ -1,4 +1,3 @@
-import logging
 import platform
 import sys
 from os import environ, getlogin, path
@@ -11,7 +10,6 @@ from rich.panel import Panel
 from rich.text import Text
 from rich.theme import Theme
 
-MSG_LOG = []
 
 shell_path = environ.get("COMSPEC")
 shell_name = path.basename(shell_path)
@@ -82,61 +80,6 @@ def welcome_msg_func(file=None):
             pass
 
 
-def invalid_option(cmd):
-    """
-    Display an error message when the user's typed input is not a number.
-    """
-
-    MSG_LOG.append(
-        (
-            f"[-] Invalid Option: {cmd}",
-            "[*] Input must be a positive number [1,2,3 ...].",
-        )
-    )
-
-
-def invalid_no(process_no):
-    """
-    Display an error message when the user's typed input is out of range.
-
-    Args:
-    process_no (int): number of processes to list.
-    """
-
-    MSG_LOG.append(
-        (
-            f"[-] Invalid number mentioned: {process_no}.",
-            "[*] Mention the input within the range.",
-        )
-    )
-
-
-def process_error(subp_cmd, subp_grep_cmd=None):
-    """
-    Displays an error message when the program can't
-    run the subprocess.
-    Args:
-        subp_cmd: The subprocess command used to run.
-    """
-
-    if subp_grep_cmd is None:
-        MSG_LOG.append(
-            (
-                f"[-] Can't run '{subp_cmd}'.",
-                f"[*] The subprocess: '{subp_cmd}' "
-                "may be empty or unable to run.",
-            )
-        )
-    else:
-        MSG_LOG.append(
-            (
-                f"[-] Can't run {subp_cmd} | {subp_grep_cmd}",
-                f"[*] The subprocess: {subp_cmd}| {subp_grep_cmd} "
-                "may be empty or unable to run.",
-            )
-        )
-
-
 def aborting_prog():
     """
     Display an error message when the user abruptly closes the program.
@@ -144,31 +87,6 @@ def aborting_prog():
 
     console.print("\n[-] Program aborted ...")
     sys.exit(1)
-
-
-def logging_message(file_name):
-    if file_name is None:
-        log_file_name = "tool_error"
-    else:
-        log_file_name = file_name.rsplit(".")[0]
-
-    if MSG_LOG:
-        console.print(
-            f"\n[bold dodger_blue1]Error log saving in {log_file_name}.log[/]"
-        )
-        logging.basicConfig(
-            filename=f"{log_file_name}.log",
-            encoding="utf-8",
-            filemode="a",
-            level=logging.DEBUG,
-            format="%(asctime)s - %(levelname)s - %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-        )
-        logger = logging.getLogger(__name__)
-        for error, info in MSG_LOG:
-            logger.error(error)
-            logger.info(info)
-        MSG_LOG.clear()  # This will clear an existing log message.
 
 
 def general_checkup():
@@ -203,14 +121,6 @@ def general_checkup():
         )
 
 
-def invalid_arguments(invalid_args, args):
-    console.print(
-        f"[-] Invalid arguments passed: '{invalid_args}'\n"
-        "[khaki1][*] Available arguments:[/]"
-    )
-    console.print(args)
-
-
 def print_panel_string(panel_render):
     panel_string = panel_render.renderable
     return f'\n{"="*15} {panel_string} {"="*15}\n'
@@ -238,5 +148,3 @@ def printing_data(output_list, file_name=None):
     else:
         for output_items in output_list:
             console.print(output_items)
-
-    logging_message(file_name)
