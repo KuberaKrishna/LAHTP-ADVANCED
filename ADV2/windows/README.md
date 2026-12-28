@@ -17,6 +17,7 @@
 - 👤 [User Privilege Analysis](#user-privilege-analysis)
 - 📁 [File and Directory Permissions Analysis](#file-and-directory-permissions-analysis)
 - 🔄 [Process Analysis](#process-analysis)
+- 📖 [Registry Analysis](#registry-analysis)
 - 📝 [Log Analysis](#log-analysis)
 - 💯 [All Analysis](#all-analysis)
 
@@ -134,7 +135,7 @@ Example commands|Purpose
 Example commands|Purpose
 ----------------|--------
 `python windows.py FILE`|This enumerates file and directory permissions.
-`python windows.py F -sF file_dir_detect.txt`| This enumerates file and directory permissions and saves the output to "file_dir_detect.txt".
+(recommended)`python windows.py F -sF file_dir_detect.txt`| This enumerates file and directory permissions and saves the output to "file_dir_detect.txt".
 
 <img src="output-image/file_and_dir_permissions_analysis.png" alt="File and Directory Permissions Analysis Output" width="800"><br />
 * <i>This is an output image of the File and Directory Permissions Analysis result.</i>
@@ -156,3 +157,15 @@ Example commands|Purpose
 
 <img src="output-image/process_analysis.png" alt="Process Analysis Output" width="800"><br />
 * <i>This is an output image of the Process Analysis result.</i>
+
+## Registry Analysis
+* Enumerating the registry keys that control which applications or commands automatically execute when Windows starts or when a user logs in.
+* Check the Windows Installer policy setting for enabled elevated installation privileges for currently logged-in users and all users.
+
+Example commands|Purpose
+----------------|--------
+`python windows.py REGISTRY`| This enumerates registry keys.
+`python windows.py R -sF registry_enum.txt`| This enumerates registry keys and saves the output to "registry_enum.txt".
+
+<img src="output-image/registry_analysis.png" alt="Registry Analysis Output" width="800"><br />
+* <i>This is an output image of the Registry Analysis result.</i>

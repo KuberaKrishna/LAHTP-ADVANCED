@@ -3,7 +3,6 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 from getpass import getuser
-from pathlib import Path
 from subprocess import CalledProcessError, run
 
 from rich.panel import Panel
@@ -285,8 +284,7 @@ def file_and_directory_permissions(file_name=None):
                         )
                 except UnicodeDecodeError:
                     file_and_dir_analysis_result.append(
-                        "Invalid character occured when "
-                        f"reading this file: {file_path}"
+                        f"Invalid character occured when reading this file: {file_path}"
                     )
             file_and_dir_analysis_result.append("=*"*20)
             file_and_dir_analysis_result.append("\n")
@@ -376,6 +374,63 @@ def registry_analysis(file_name=None):
         Panel.fit("Registry Analysis", style="bold white")
     )
 
+    AUTORUN_KEYS = [
+        r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
+        r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
+        r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
+        r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
+    ]
+
+    ALWAYS_INSTALL_ELEVATED_KEYS = [
+        r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer",
+        r"HKCU\SOFTWARE\Policies\Microsoft\Windows\Installer",
+    ]
+    # Checking app or command runs automaticaly.
+    try:
+        for keys in AUTORUN_KEYS:
+            reg_cmd = run(
+                ["reg", "query", keys],
+                capture_output=True,
+                check=True,
+                text=True,
+            )
+            reg_cmd_stdout = reg_cmd.stdout.strip()
+            reg_cmd_len = len(reg_cmd_stdout)
+            if reg_cmd_len == 0:
+                registry_analysis_result.append(
+                    f"\n[*] No registry: {keys}\n"
+                )
+            else:
+                registry_analysis_result.append(
+                    reg_cmd_stdout
+                )
+    except CalledProcessError:
+        registry_analysis_result.append(
+            f"[-] Failed to query this registry: {keys}"
+        )
+    # Checking always install elevated.
+    try:
+        for e_keys in ALWAYS_INSTALL_ELEVATED_KEYS:
+            reg_cmd = run(
+                ["reg", "query", e_keys, "/v", "AlwaysInstallElevated"],
+                capture_output=True,
+                check=True,
+                text=True,
+            )
+            reg_cmd_stdout = reg_cmd.stdout.strip()
+            reg_cmd_len = len(reg_cmd_stdout)
+            if reg_cmd_len == 0:
+                registry_analysis_result.append(
+                    f"\n[*] No registry: {e_keys}\n"
+                )
+            else:
+                registry_analysis_result.append(
+                    reg_cmd_stdout
+                )
+    except CalledProcessError:
+        registry_analysis_result.append(
+            f"[-] Failed to query this registry: {e_keys}"
+        )
     message.printing_data(registry_analysis_result, file_name)
 
 
