@@ -18,6 +18,8 @@ This toolkit is intended for educational purposes only. Do not use it against sy
     * `What it checks`: the current user's privileges, critical files and folders, root-owned processes, scheduled tasks, and recent logs.
     * `Goal`: to show whether the logged-in user's account could be used to escalate to higher privileges.
     * `Output`: it uses Python's Rich module to highlight key findings, so results are easier to read.
+## Results:
+    - For this assignment, I scored 91%.
 
 ## ADV3
 * TBA
