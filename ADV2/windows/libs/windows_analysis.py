@@ -381,6 +381,11 @@ def registry_analysis(file_name=None):
         r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
         r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
         r"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce",
+        r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System",
+        r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon",
+        r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList",
+        r"HKLM\SYSTEM\CurrentControlSet\Control\Lsa",
+
     ]
 
     ALWAYS_INSTALL_ELEVATED_KEYS = [
@@ -389,7 +394,10 @@ def registry_analysis(file_name=None):
     ]
     # Checking app or command runs automaticaly.
     try:
-        for keys in AUTORUN_KEYS:
+        registry_analysis_result.append(
+            "[+] Checking app or command runs automaticaly ...\n"
+        )
+        for i, keys in enumerate(AUTORUN_KEYS):
             reg_cmd = run(
                 ["reg", "query", keys],
                 capture_output=True,
@@ -404,7 +412,7 @@ def registry_analysis(file_name=None):
                 )
             else:
                 registry_analysis_result.append(
-                    reg_cmd_stdout
+                    f"[{i}]: {reg_cmd_stdout}"
                 )
     except CalledProcessError:
         registry_analysis_result.append(
@@ -412,7 +420,10 @@ def registry_analysis(file_name=None):
         )
     # Checking always install elevated.
     try:
-        for e_keys in ALWAYS_INSTALL_ELEVATED_KEYS:
+        registry_analysis_result.append(
+            "\n[+] Checking always install elevated registries ..."
+        )
+        for i, e_keys in enumerate(ALWAYS_INSTALL_ELEVATED_KEYS):
             reg_cmd = run(
                 ["reg", "query", e_keys, "/v", "AlwaysInstallElevated"],
                 capture_output=True,
@@ -427,7 +438,7 @@ def registry_analysis(file_name=None):
                 )
             else:
                 registry_analysis_result.append(
-                    reg_cmd_stdout
+                   f"[{i}]: {reg_cmd_stdout}"
                 )
     except CalledProcessError:
         registry_analysis_result.append(
@@ -453,11 +464,17 @@ def log_analysis(file_name=None):
     INTERESTING_SECURITY_IDS = {
         "4624": "Successful logon",
         "4625": "Failed logon",
+        "4648": "Logon with explicit credentials",
         "4672": "Logon with special/admin privileges",
         "4688": "New process created (requires process-creation auditing)",
+        "4697": "Service installed",
+        "4698": "Scheduled task created or changed",
+        "4702": "Scheduled task created or changed",
         "4720": "User account created",
+        "4719": "Audit policy changed",
+        "4728": "Member added to a security-enabled local group",
+        "4756": "Member added to a security-enabled local group",
         "4732": "Member added to a security-enabled local group",
-        "10016": "hello Worl",
     }
 
     wevtutil_sec_cmd = run(
@@ -493,6 +510,8 @@ def log_analysis(file_name=None):
         "6006": "Event log service stopped (clean shutdown — timeline anchor)",
         "6008": "Unexpected shutdown (may hint at crash exploited during priv-esc or instability)",
         "1074": "System shutdown/restart initiated by a process or user (check who/what triggered it)",
+        "1102": "Log cleared",
+        "104": "Log cleared",
         "41":   "System rebooted without clean shutdown (kernel-level crash — could hint at a driver/kernel exploit)",
     }
     wevtutil_sys_cmd = run(
