@@ -1,4 +1,4 @@
-# PRESENTING MY LAHTP ADVANCED ASSIGNMENT - 1 SOCKET PROGRAMMING TOOLKIT
+# Socket Programming Toolkit | PRESENTING MY LAHTP ADVANCED ASSIGNMENT - 1
 
 ## Introduction
 * Developed a lightweight socket programming toolkit in Python3 for Assignment 1 of the LAHTP Advanced course under SNA, implementing the following functions:
